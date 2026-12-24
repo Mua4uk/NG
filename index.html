@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>С Новым Годом, Милита! 🎄</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Экран 1: Интерактивный подарок -->
+  <div id="gift-screen" class="screen active">
+    <h1 id="gift-title">Милита, тебе пришёл новогодний подарок! 🎄</h1>
+    
+    <div id="gift-box" class="gift-box">
+      <div class="lid" id="gift-lid">
+        <div class="bow"></div>
+        <div class="lid-ribbon"></div>
+      </div>
+      <div class="box-body" id="gift-body">
+        <div class="body-ribbon"></div>
+      </div>
+    </div>
+
+    <p id="gift-hint">Нажми на подарок, чтобы открыть 🎁</p>
+    <div class="progress-wrap">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- Экран 2: Промежуточная карточка -->
+  <div id="ready-screen" class="screen">
+    <div class="card">
+      <div class="heart-icon">❤️</div>
+      <p id="journey-stats">Путь занял 10 кликов!</p>
+      <h2>Милита, готова увидеть, что внутри?</h2>
+      <button id="open-final-btn" class="btn primary">Открыть подарок</button>
+    </div>
+  </div>
+
+  <!-- Экран 3: Основной сайт с фото, графиком и счётчиком дружбы -->
+  <div id="main-screen" class="screen">
+    <div class="container">
+      <div class="photo-frame">
+        <img src="milita.jpg" alt="Милита" class="friend-photo">
+      </div>
+
+      <h2>С Новым Годом, Милита! ✨</h2>
+      <p class="subtitle">Попробуй сама нарисовать график этой функции на поле ниже:</p>
+      
+      <div class="formula-box">
+        x² + (y - ∛x²)² = 1
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="graph-canvas" width="320" height="320"></canvas>
+      </div>
+
+      <p id="draw-status" class="status-text">Рисуй пальцем или мышкой прямо на сетке!</p>
+
+      <div class="btn-group">
+        <button id="check-btn" class="btn primary">Готово / Проверить</button>
+        <button id="clear-btn" class="btn secondary">Стереть</button>
+      </div>
+
+      <div id="friendship-block" class="friendship-card">
+        <h3>Мы дружим уже:</h3>
+        <div id="timer" class="timer-grid">
+          <div class="time-box"><span id="days">0</span><small>дней</small></div>
+          <div class="time-box"><span id="hours">0</span><small>часов</small></div>
+          <div class="time-box"><span id="minutes">0</span><small>минут</small></div>
+          <div class="time-box"><span id="seconds">0</span><small>секунд</small></div>
+        </div>
+        <p class="since-text">С 1 сентября 2025 года — и это только начало! 🥂</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

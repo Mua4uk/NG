@@ -1,0 +1,296 @@
+// --- НАСТРОЙКИ ---
+const CLICKS_TO_OPEN = 10;
+const FRIENDSHIP_START = new Date('2025-09-01T00:00:00');
+
+// Палитра смен цвета подарка
+const GIFT_THEMES = [
+  { bg: '#f4f6f9', box: '#ffffff', ribbon: '#e63946', text: '#222222' },
+  { bg: '#222222', box: '#e63946', ribbon: '#facc15', text: '#ffffff' },
+  { bg: '#a855f7', box: '#2563eb', ribbon: '#ffffff', text: '#ffffff' },
+  { bg: '#065f46', box: '#10b981', ribbon: '#fde047', text: '#ffffff' },
+  { bg: '#eab308', box: '#9333ea', ribbon: '#f43f5e', text: '#222222' }
+];
+
+// Подсказки под подарком при каждом нажатии
+const HINT_MESSAGES = [
+  'Нажимай смелее, Милита! ✨',
+  'Ого, коробка зашевелилась! 🎄',
+  'Ещё немного, лента уже развязывается 🎀',
+  'Там внутри кое-что особенное... 👀',
+  'Не останавливайся, жми дальше! ❄️',
+  'Уже почти получилось! 🎁',
+  'Слышишь? Внутри что-то звенит ✨',
+  'Осталось совсем чуть-чуть! 🔥',
+  'Последний рывок, Милита! 🎉',
+  'Ура! Подарок открыт! 🥳'
+];
+
+// --- ЭЛЕМЕНТЫ ЭКРАНА 1 И 2 ---
+const giftScreen = document.getElementById('gift-screen');
+const readyScreen = document.getElementById('ready-screen');
+const mainScreen = document.getElementById('main-screen');
+
+const giftBox = document.getElementById('gift-box');
+const giftLid = document.getElementById('gift-lid');
+const giftBody = document.getElementById('gift-body');
+const lidRibbon = document.querySelector('.lid-ribbon');
+const bodyRibbon = document.querySelector('.body-ribbon');
+const bow = document.querySelector('.bow');
+
+const giftTitle = document.getElementById('gift-title');
+const giftHint = document.getElementById('gift-hint');
+const progressBar = document.getElementById('progress-bar');
+const journeyStats = document.getElementById('journey-stats');
+const openFinalBtn = document.getElementById('open-final-btn');
+
+let clicks = 0;
+let startTime = Date.now();
+let isBusy = false;
+
+giftBox.addEventListener('click', () => {
+  if (isBusy) return;
+  clicks++;
+  isBusy = true;
+
+  // Анимация прыжка крышки и тряски
+  giftBox.classList.add('shake');
+  giftLid.classList.add('open-jump');
+
+  if (clicks === 1) {
+    giftTitle.style.opacity = '0';
+  }
+
+  // Обновляем прогресс и красивую подсказку
+  const progress = Math.min((clicks / CLICKS_TO_OPEN) * 100, 100);
+  progressBar.style.width = `${progress}%`;
+  const msgIndex = Math.min(clicks - 1, HINT_MESSAGES.length - 1);
+  giftHint.textContent = HINT_MESSAGES[msgIndex];
+
+  // Меняем цвет каждые 2 клика
+  if (clicks % 2 === 0 && clicks < CLICKS_TO_OPEN) {
+    const themeIndex = Math.floor(clicks / 2) % GIFT_THEMES.length;
+    const theme = GIFT_THEMES[themeIndex];
+    giftScreen.style.backgroundColor = theme.bg;
+    giftScreen.style.color = theme.text;
+    giftLid.style.backgroundColor = theme.box;
+    giftBody.style.backgroundColor = theme.box;
+    lidRibbon.style.backgroundColor = theme.ribbon;
+    bodyRibbon.style.backgroundColor = theme.ribbon;
+    bow.style.borderColor = theme.ribbon;
+    progressBar.style.backgroundColor = theme.text;
+  }
+
+  setTimeout(() => {
+    giftBox.classList.remove('shake');
+    giftLid.classList.remove('open-jump');
+    isBusy = false;
+
+    if (clicks >= CLICKS_TO_OPEN) {
+      const secondsSpent = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+      journeyStats.textContent = `Твой путь занял ${clicks} кликов и ${secondsSpent} сек. 🥳`;
+      giftScreen.classList.remove('active');
+      readyScreen.classList.add('active');
+    }
+  }, 320);
+});
+
+openFinalBtn.addEventListener('click', () => {
+  readyScreen.classList.remove('active');
+  mainScreen.classList.add('active');
+  drawGrid();
+  startFriendshipTimer();
+});
+
+// --- ГРАФИК ФУНКЦИИ СЕРДЦА ---
+const canvas = document.getElementById('graph-canvas');
+const ctx = canvas.getContext('2d');
+const statusText = document.getElementById('draw-status');
+const checkBtn = document.getElementById('check-btn');
+const clearBtn = document.getElementById('clear-btn');
+
+let isDrawing = false;
+let userPoints = [];
+let isAutoDrawn = false;
+
+function drawGrid() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2 + 25;
+  const scale = 95;
+
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#f1f5f9';
+  ctx.lineWidth = 1;
+  for (let x = cx % (scale / 2); x < w; x += scale / 2) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let y = cy % (scale / 2); y < h; y += scale / 2) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('1', cx + scale - 4, cy + 15);
+  ctx.fillText('-1', cx - scale - 8, cy + 15);
+  ctx.fillText('1', cx + 6, cy - scale + 4);
+  ctx.fillText('-1', cx + 6, cy + scale + 4);
+  ctx.fillText('x', w - 14, cy - 6);
+  ctx.fillText('y', cx + 8, 14);
+}
+// Координаты мыши или пальца на canvas
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: clientX - rect.left,
+    y: clientY - rect.top
+  };
+}
+
+function startDraw(e) {
+  if (isAutoDrawn) return;
+  isDrawing = true;
+  const pos = getPos(e);
+  userPoints.push(pos);
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+}
+
+function moveDraw(e) {
+  if (!isDrawing || isAutoDrawn) return;
+  e.preventDefault();
+  const pos = getPos(e);
+  userPoints.push(pos);
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+}
+
+function endDraw() {
+  isDrawing = false;
+}
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', moveDraw);
+window.addEventListener('mouseup', endDraw);
+
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove', moveDraw, { passive: false });
+canvas.addEventListener('touchend', endDraw);
+
+// Проверка рисунка Милиты и автоматическая отрисовка правильного графика
+checkBtn.addEventListener('click', () => {
+  if (isAutoDrawn) return;
+
+  if (userPoints.length < 15) {
+    statusText.textContent = 'Милита, сначала попробуй нарисовать линию на сетке! ✏️';
+    statusText.style.color = '#d97706';
+    return;
+  }
+
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 25;
+  const scale = 95;
+  let errorSum = 0;
+
+  userPoints.forEach(p => {
+    const mathX = (p.x - cx) / scale;
+    const mathY = (cy - p.y) / scale;
+    const val = Math.pow(mathX, 2) + Math.pow(mathY - Math.cbrt(Math.pow(mathX, 2)), 2);
+    errorSum += Math.abs(val - 1);
+  });
+
+  const avgError = errorSum / userPoints.length;
+  isAutoDrawn = true;
+
+  if (avgError < 0.25 && userPoints.length > 40) {
+    statusText.textContent = 'Вау, Милита, почти идеально! Смотри, какой точный график ❤️';
+    statusText.style.color = '#16a34a';
+  } else {
+    statusText.textContent = 'Почти получилось! Давай покажу, что на самом деле скрывает формула ❤️';
+    statusText.style.color = '#e11d48';
+  }
+
+  animateHeartGraph();
+});
+
+// Плавная отрисовка идеального графика сердца по формуле
+function animateHeartGraph() {
+  drawGrid();
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 25;
+  const scale = 95;
+
+  const points = [];
+  for (let x = -1; x <= 1; x += 0.01) {
+    const rootPart = Math.cbrt(x * x);
+    const yTop = rootPart + Math.sqrt(Math.max(0, 1 - x * x));
+    points.push({ x: cx + x * scale, y: cy - yTop * scale });
+  }
+  for (let x = 1; x >= -1; x -= 0.01) {
+    const rootPart = Math.cbrt(x * x);
+    const yBottom = rootPart - Math.sqrt(Math.max(0, 1 - x * x));
+    points.push({ x: cx + x * scale, y: cy - yBottom * scale });
+  }
+
+  let idx = 0;
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+
+  const anim = setInterval(() => {
+    if (idx >= points.length) {
+      clearInterval(anim);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.15)';
+      ctx.fill();
+      return;
+    }
+    ctx.lineTo(points[idx].x, points[idx].y);
+    ctx.stroke();
+    idx += 3;
+  }, 15);
+}
+
+clearBtn.addEventListener('click', () => {
+  userPoints = [];
+  isAutoDrawn = false;
+  statusText.textContent = 'Рисуй пальцем или мышкой прямо на сетке!';
+  statusText.style.color = '#374151';
+  drawGrid();
+});
+
+// --- СЧЁТЧИК ДРУЖБЫ С 1 СЕНТЯБРЯ 2025 ---
+function startFriendshipTimer() {
+  function update() {
+    const now = new Date();
+    const diff = now - FRIENDSHIP_START;
+
+    if (diff < 0) return;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+  }
+
+  update();
+  setInterval(update, 1000);
+}

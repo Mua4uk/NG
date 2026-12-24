@@ -1,0 +1,322 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #f4f6f9;
+  color: #222;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.4s ease;
+  overflow-x: hidden;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* --- Экран 1: Подарок --- */
+#gift-title {
+  font-size: 1.5rem;
+  max-width: 340px;
+  margin-bottom: 40px;
+  transition: opacity 0.3s;
+}
+
+.gift-box {
+  position: relative;
+  width: 160px;
+  height: 150px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+  margin-bottom: 30px;
+}
+
+.gift-box:active {
+  transform: scale(0.95);
+}
+
+.gift-box.shake {
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg) scale(1.05); }
+  50% { transform: rotate(8deg) scale(1.05); }
+  75% { transform: rotate(-5deg); }
+}
+
+.lid {
+  position: relative;
+  width: 176px;
+  height: 36px;
+  left: -8px;
+  background-color: #ffffff;
+  border: 3px solid #222;
+  border-radius: 6px;
+  z-index: 2;
+  transition: transform 0.3s ease, background-color 0.3s;
+}
+
+.lid.open-jump {
+  transform: translateY(-28px) rotate(-6deg);
+}
+
+.bow {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 22px;
+  border: 4px solid #e63946;
+  border-radius: 50% 50% 0 0;
+}
+
+.lid-ribbon, .body-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 100%;
+  background-color: #e63946;
+  transition: background-color 0.3s;
+}
+
+.box-body {
+  position: relative;
+  width: 160px;
+  height: 114px;
+  background-color: #ffffff;
+  border: 3px solid #222;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  transition: background-color 0.3s;
+}
+
+#gift-hint {
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-height: 26px;
+  margin-bottom: 12px;
+}
+
+.progress-wrap {
+  width: 180px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #222;
+  transition: width 0.25s ease;
+}
+/* --- Экран 2: Промежуточная карточка --- */
+#ready-screen {
+  background-color: #1d4ed8;
+}
+
+.card {
+  background: #ffffff;
+  padding: 32px 24px;
+  border-radius: 16px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.heart-icon {
+  font-size: 3.2rem;
+  margin-bottom: 12px;
+}
+
+.card p {
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.card h2 {
+  font-size: 1.35rem;
+  margin-bottom: 22px;
+}
+
+/* --- Экран 3: Фото, график и таймер --- */
+#main-screen {
+  background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+  padding: 25px 15px;
+}
+
+.container {
+  background: #ffffff;
+  max-width: 420px;
+  width: 100%;
+  padding: 24px 18px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.photo-frame {
+  width: 124px;
+  height: 124px;
+  margin: 0 auto 14px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e11d48, #f59e0b, #16a34a);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
+}
+
+.friend-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  display: block;
+}
+
+.container h2 {
+  font-size: 1.4rem;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 0.95rem;
+  color: #4b5563;
+  margin-bottom: 12px;
+}
+
+.formula-box {
+  display: inline-block;
+  background: #fff1f2;
+  color: #e11d48;
+  font-weight: 700;
+  font-size: 1.2rem;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 2px solid #fecdd3;
+  margin-bottom: 16px;
+}
+
+.canvas-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+#graph-canvas {
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.status-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+  min-height: 22px;
+  margin-bottom: 14px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.btn {
+  border: none;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn.primary {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn.secondary {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+/* --- Блок счётчика дружбы --- */
+.friendship-card {
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 16px 12px;
+}
+
+.friendship-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+  color: #1e293b;
+}
+
+.timer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.time-box {
+  background: #ffffff;
+  padding: 8px 4px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.time-box span {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e11d48;
+}
+
+.time-box small {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.since-text {
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: 500;
+}
